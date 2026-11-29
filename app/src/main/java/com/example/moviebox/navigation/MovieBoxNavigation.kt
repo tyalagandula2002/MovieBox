@@ -6,10 +6,16 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import com.example.moviebox.data.UserReview
 import com.example.moviebox.ui.screens.HomeScreen
 import com.example.moviebox.ui.screens.ReviewScreen
+import com.example.moviebox.ui.screens.SignInSignUpScreen
 import com.example.moviebox.ui.screens.SplashScreen
+import com.google.firebase.auth.FirebaseAuth
 
 @Composable
 fun MovieBoxNavigation() {
+
+    val auth = remember {
+        FirebaseAuth.getInstance()
+    }
 
     var currentScreen by rememberSaveable {
         mutableStateOf("splash")
@@ -26,14 +32,30 @@ fun MovieBoxNavigation() {
     when (currentScreen) {
 
         "splash" -> {
+
             SplashScreen(
                 onSplashFinished = {
+
+                    currentScreen =
+                        if (auth.currentUser != null)
+                            "home"
+                        else
+                            "auth"
+                }
+            )
+        }
+
+        "auth" -> {
+
+            SignInSignUpScreen(
+                onAuthenticationSuccess = {
                     currentScreen = "home"
                 }
             )
         }
 
         "home" -> {
+
             HomeScreen(
                 onReviewsClick = {
                     requestedMovie = null
@@ -47,6 +69,7 @@ fun MovieBoxNavigation() {
         }
 
         "reviews" -> {
+
             ReviewScreen(
                 reviews = reviews,
                 initialMovieTitle = requestedMovie,

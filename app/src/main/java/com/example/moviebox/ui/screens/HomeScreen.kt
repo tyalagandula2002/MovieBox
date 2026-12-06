@@ -15,10 +15,12 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.moviebox.data.MovieInfo
 import com.example.moviebox.data.sampleMovies
+import com.example.moviebox.ui.theme.MovieBoxTheme
 
 private val HomeGold = Color(0xFFFFD700)
 private val HomePurple = Color(0xFF38205E)
@@ -29,8 +31,13 @@ fun HomeScreen(
     onWriteReview: (MovieInfo) -> Unit
 ) {
 
-    var showMovies by remember { mutableStateOf(false) }
-    var search by remember { mutableStateOf("") }
+    var showMovies by remember {
+        mutableStateOf(false)
+    }
+
+    var search by remember {
+        mutableStateOf("")
+    }
 
     var selectedMovie by remember {
         mutableStateOf<MovieInfo?>(null)
@@ -102,7 +109,9 @@ fun HomeScreen(
             Spacer(modifier = Modifier.height(30.dp))
 
             Button(
-                onClick = { showMovies = true },
+                onClick = {
+                    showMovies = true
+                },
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(55.dp),
@@ -113,7 +122,7 @@ fun HomeScreen(
                 shape = RoundedCornerShape(16.dp)
             ) {
                 Text(
-                    "Explore Movies",
+                    text = "Explore Movies",
                     fontSize = 17.sp,
                     fontWeight = FontWeight.Bold
                 )
@@ -129,7 +138,7 @@ fun HomeScreen(
                 shape = RoundedCornerShape(16.dp)
             ) {
                 Text(
-                    "My Reviews",
+                    text = "My Reviews",
                     color = Color.White,
                     fontSize = 17.sp
                 )
@@ -138,9 +147,14 @@ fun HomeScreen(
         } else {
 
             TextButton(
-                onClick = { showMovies = false }
+                onClick = {
+                    showMovies = false
+                }
             ) {
-                Text("← Back to Home", color = Color.White)
+                Text(
+                    text = "← Back to Home",
+                    color = Color.White
+                )
             }
 
             Text(
@@ -154,8 +168,12 @@ fun HomeScreen(
 
             OutlinedTextField(
                 value = search,
-                onValueChange = { search = it },
-                label = { Text("Search Movies") },
+                onValueChange = {
+                    search = it
+                },
+                label = {
+                    Text("Search Movies")
+                },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
                 colors = OutlinedTextFieldDefaults.colors(
@@ -171,12 +189,21 @@ fun HomeScreen(
             Spacer(modifier = Modifier.height(20.dp))
 
             val filteredMovies = sampleMovies.filter {
-                it.title.contains(search, ignoreCase = true) ||
-                        it.genre.contains(search, ignoreCase = true)
+                it.title.contains(
+                    search,
+                    ignoreCase = true
+                ) ||
+                        it.genre.contains(
+                            search,
+                            ignoreCase = true
+                        )
             }
 
             if (filteredMovies.isEmpty()) {
-                Text("No movies found", color = Color.White)
+                Text(
+                    text = "No movies found",
+                    color = Color.White
+                )
             }
 
             filteredMovies.forEach { movie ->
@@ -193,6 +220,7 @@ fun HomeScreen(
         }
     }
 
+    // Movie Details Dialog
     selectedMovie?.let { movie ->
 
         AlertDialog(
@@ -204,8 +232,11 @@ fun HomeScreen(
             },
             text = {
                 Column {
+
                     Text("Year: ${movie.year}")
+
                     Text("Genre: ${movie.genre}")
+
                     Text("Rating: ⭐ ${movie.rating}")
 
                     Spacer(modifier = Modifier.height(12.dp))
@@ -249,7 +280,9 @@ private fun HomeMovieCard(
                 HomePurple,
                 RoundedCornerShape(18.dp)
             )
-            .clickable { onClick() }
+            .clickable {
+                onClick()
+            }
             .padding(20.dp)
     ) {
 
@@ -281,5 +314,27 @@ private fun HomeMovieCard(
             color = HomeGold,
             fontSize = 12.sp
         )
+    }
+}
+
+// -----------------------------
+// JETPACK COMPOSE PREVIEW
+// -----------------------------
+
+@Preview(
+    name = "MovieBox Home Screen",
+    showBackground = true,
+    showSystemUi = true
+)
+@Composable
+private fun HomeScreenPreview() {
+
+    MovieBoxTheme {
+
+        HomeScreen(
+            onReviewsClick = {},
+            onWriteReview = {}
+        )
+
     }
 }

@@ -1,3 +1,4 @@
+
 package com.example.moviebox.ui.screens
 
 import androidx.compose.animation.core.Animatable
@@ -11,39 +12,65 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.sp
+import com.example.moviebox.ui.theme.MovieBoxTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 fun SplashScreen(
     onSplashFinished: () -> Unit
 ) {
 
-    val alpha = remember { Animatable(0f) }
-    val scale = remember { Animatable(0.5f) }
+    // Check whether Android Studio Preview is running
+    val isPreview = LocalInspectionMode.current
 
-    LaunchedEffect(Unit) {
-
-        launch {
-            alpha.animateTo(
-                targetValue = 1f,
-                animationSpec = tween(2000)
-            )
-        }
-
-        scale.animateTo(
-            targetValue = 1f,
-            animationSpec = tween(2000)
+    // Animation values
+    val alpha = remember(isPreview) {
+        Animatable(
+            if (isPreview) 1f else 0f
         )
-
-        delay(1000.milliseconds)
-
-        onSplashFinished()
     }
 
+    val scale = remember(isPreview) {
+        Animatable(
+            if (isPreview) 1f else 0.5f
+        )
+    }
+
+    // Run animation only in the actual application
+    LaunchedEffect(isPreview) {
+
+        if (!isPreview) {
+
+            launch {
+                alpha.animateTo(
+                    targetValue = 1f,
+                    animationSpec = tween(
+                        durationMillis = 2000
+                    )
+                )
+            }
+
+            scale.animateTo(
+                targetValue = 1f,
+                animationSpec = tween(
+                    durationMillis = 2000
+                )
+            )
+
+            // Keep title visible for another second
+            delay(1000L)
+
+            // Navigate to the next screen
+            onSplashFinished()
+        }
+    }
+
+    // Golden background gradient
     val goldenGradient = Brush.verticalGradient(
         colors = listOf(
             Color(0xFFFFD700),
@@ -69,6 +96,26 @@ fun SplashScreen(
                 scaleX = scale.value
                 scaleY = scale.value
             }
+        )
+    }
+}
+
+// ----------------------------------------
+// JETPACK COMPOSE PREVIEW
+// ----------------------------------------
+
+@Preview(
+    name = "MovieBox Splash Screen",
+    showBackground = true,
+    showSystemUi = true
+)
+@Composable
+private fun SplashScreenPreview() {
+
+    MovieBoxTheme {
+
+        SplashScreen(
+            onSplashFinished = {}
         )
     }
 }

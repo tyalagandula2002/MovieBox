@@ -16,11 +16,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.moviebox.data.UserReview
 import com.example.moviebox.data.sampleMovies
+import com.example.moviebox.ui.theme.MovieBoxTheme
 
 @Composable
 fun ReviewScreen(
@@ -30,6 +33,7 @@ fun ReviewScreen(
 ) {
 
     val context = LocalContext.current
+    val isPreview = LocalInspectionMode.current
 
     val gold = Color(0xFFFFD700)
     val purple = Color(0xFF38205E)
@@ -56,8 +60,11 @@ fun ReviewScreen(
         mutableIntStateOf(-1)
     }
 
-    BackHandler {
-        onBack()
+    // BackHandler is enabled when running the application
+    if (!isPreview) {
+        BackHandler {
+            onBack()
+        }
     }
 
     val gradient = Brush.verticalGradient(
@@ -198,7 +205,7 @@ fun ReviewScreen(
 
         Spacer(modifier = Modifier.height(24.dp))
 
-        // Review Text
+        // Review Text Field
         OutlinedTextField(
             value = reviewText,
             onValueChange = {
@@ -240,11 +247,8 @@ fun ReviewScreen(
                 )
 
                 if (editingIndex in reviews.indices) {
-
                     reviews[editingIndex] = review
-
                 } else {
-
                     reviews.add(review)
                 }
 
@@ -366,7 +370,6 @@ fun ReviewScreen(
                         // Edit Review
                         TextButton(
                             onClick = {
-
                                 selectedMovie = review.movieTitle
                                 stars = review.stars
                                 reviewText = review.comment
@@ -386,13 +389,10 @@ fun ReviewScreen(
                                 reviews.removeAt(index)
 
                                 if (editingIndex == index) {
-
                                     editingIndex = -1
                                     stars = 0
                                     reviewText = ""
-
                                 } else if (editingIndex > index) {
-
                                     editingIndex--
                                 }
                             }
@@ -403,7 +403,7 @@ fun ReviewScreen(
                             )
                         }
 
-                        // NEW FEATURE: Share Review
+                        // Share Review
                         TextButton(
                             onClick = {
 
@@ -455,5 +455,39 @@ fun ReviewScreen(
                 Spacer(modifier = Modifier.height(14.dp))
             }
         }
+    }
+}
+
+// ------------------------------------
+// JETPACK COMPOSE PREVIEW
+// ------------------------------------
+
+@Preview(
+    name = "MovieBox Review Screen",
+    showBackground = true,
+    showSystemUi = true
+)
+@Composable
+private fun ReviewScreenPreview() {
+
+    // Sample review only for Android Studio Preview
+    val previewReviews = remember {
+        mutableStateListOf(
+            UserReview(
+                movieTitle = "Interstellar",
+                stars = 5,
+                comment = "Amazing movie! Great story and visuals."
+            )
+        )
+    }
+
+    MovieBoxTheme {
+
+        ReviewScreen(
+            reviews = previewReviews,
+            initialMovieTitle = "Interstellar",
+            onBack = {}
+        )
+
     }
 }

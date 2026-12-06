@@ -14,30 +14,50 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.moviebox.ui.theme.MovieBoxTheme
 import com.google.firebase.auth.FirebaseAuth
 
 @Composable
 fun SignInSignUpScreen(
-    onAuthenticationSuccess: () -> Unit
+    onAuthenticationSuccess: () -> Unit,
+    initialIsSignUp: Boolean = false
 ) {
 
-    val auth = remember { FirebaseAuth.getInstance() }
+    // Prevent Firebase initialization during Preview
+    val isPreview = LocalInspectionMode.current
+
+    val auth = remember(isPreview) {
+        if (isPreview) null
+        else FirebaseAuth.getInstance()
+    }
 
     val gold = Color(0xFFFFD700)
     val purple = Color(0xFF38205E)
 
-    var isSignUp by remember { mutableStateOf(false) }
+    var isSignUp by remember(initialIsSignUp) {
+        mutableStateOf(initialIsSignUp)
+    }
 
-    var email by remember { mutableStateOf("") }
-    var password by remember { mutableStateOf("") }
-    var confirmPassword by remember { mutableStateOf("") }
+    var email by remember {
+        mutableStateOf("")
+    }
+
+    var password by remember {
+        mutableStateOf("")
+    }
+
+    var confirmPassword by remember {
+        mutableStateOf("")
+    }
 
     var passwordVisible by remember {
         mutableStateOf(false)
@@ -75,6 +95,7 @@ fun SignInSignUpScreen(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
 
+            // MovieBox Logo
             Text(
                 text = "🎬",
                 fontSize = 65.sp
@@ -91,6 +112,7 @@ fun SignInSignUpScreen(
 
             Spacer(modifier = Modifier.height(10.dp))
 
+            // Heading
             Text(
                 text = if (isSignUp)
                     "Create Your Account"
@@ -98,7 +120,8 @@ fun SignInSignUpScreen(
                     "Welcome Back!",
                 fontSize = 25.sp,
                 fontWeight = FontWeight.Bold,
-                color = Color.White
+                color = Color.White,
+                textAlign = TextAlign.Center
             )
 
             Spacer(modifier = Modifier.height(8.dp))
@@ -115,7 +138,7 @@ fun SignInSignUpScreen(
 
             Spacer(modifier = Modifier.height(35.dp))
 
-            // Email
+            // Email Address
             OutlinedTextField(
                 value = email,
                 onValueChange = {
@@ -169,7 +192,6 @@ fun SignInSignUpScreen(
                     else
                         PasswordVisualTransformation(),
                 trailingIcon = {
-
                     TextButton(
                         onClick = {
                             passwordVisible = !passwordVisible
@@ -237,7 +259,7 @@ fun SignInSignUpScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Error Message
+            // Validation or Firebase Error
             if (errorMessage.isNotEmpty()) {
 
                 Text(
@@ -262,6 +284,7 @@ fun SignInSignUpScreen(
 
                         cleanEmail.isEmpty() ||
                                 password.isEmpty() -> {
+
                             errorMessage =
                                 "Please enter your email and password."
                         }
@@ -269,19 +292,28 @@ fun SignInSignUpScreen(
                         !Patterns.EMAIL_ADDRESS
                             .matcher(cleanEmail)
                             .matches() -> {
+
                             errorMessage =
                                 "Please enter a valid email address."
                         }
 
                         isSignUp && password.length < 6 -> {
+
                             errorMessage =
                                 "Password must have at least 6 characters."
                         }
 
                         isSignUp &&
                                 password != confirmPassword -> {
+
                             errorMessage =
                                 "Passwords do not match."
+                        }
+
+                        auth == null -> {
+
+                            errorMessage =
+                                "Firebase authentication is unavailable in Preview."
                         }
 
                         else -> {
@@ -359,7 +391,7 @@ fun SignInSignUpScreen(
 
             Spacer(modifier = Modifier.height(25.dp))
 
-            // Switch between Sign In and Sign Up
+            // Switch Between Sign In and Sign Up
             Text(
                 text = if (isSignUp)
                     "Already have an account?"
@@ -394,5 +426,47 @@ fun SignInSignUpScreen(
                 )
             }
         }
+    }
+}
+
+// ----------------------------------------
+// JETPACK COMPOSE - SIGN IN PREVIEW
+// ----------------------------------------
+
+@Preview(
+    name = "MovieBox Sign In Screen",
+    showBackground = true,
+    showSystemUi = true
+)
+@Composable
+private fun SignInScreenPreview() {
+
+    MovieBoxTheme {
+
+        SignInSignUpScreen(
+            onAuthenticationSuccess = {},
+            initialIsSignUp = false
+        )
+    }
+}
+
+// ----------------------------------------
+// JETPACK COMPOSE - SIGN UP PREVIEW
+// ----------------------------------------
+
+@Preview(
+    name = "MovieBox Sign Up Screen",
+    showBackground = true,
+    showSystemUi = true
+)
+@Composable
+private fun SignUpScreenPreview() {
+
+    MovieBoxTheme {
+
+        SignInSignUpScreen(
+            onAuthenticationSuccess = {},
+            initialIsSignUp = true
+        )
     }
 }

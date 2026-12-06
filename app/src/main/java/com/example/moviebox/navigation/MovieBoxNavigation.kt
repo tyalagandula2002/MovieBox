@@ -25,8 +25,14 @@ fun MovieBoxNavigation() {
         mutableStateOf<String?>(null)
     }
 
+    // Reviews stored temporarily
     val reviews = remember {
         mutableStateListOf<UserReview>()
+    }
+
+    // NEW: Favourites stored temporarily
+    val favoriteTitles = remember {
+        mutableStateListOf<String>()
     }
 
     when (currentScreen) {
@@ -35,7 +41,6 @@ fun MovieBoxNavigation() {
 
             SplashScreen(
                 onSplashFinished = {
-
                     currentScreen =
                         if (auth.currentUser != null)
                             "home"
@@ -64,7 +69,8 @@ fun MovieBoxNavigation() {
                 onWriteReview = { movie ->
                     requestedMovie = movie.title
                     currentScreen = "reviews"
-                }
+                },
+                favoriteTitles = favoriteTitles
             )
         }
 
